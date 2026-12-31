@@ -2265,7 +2265,7 @@ function wToast(o){
     t=document.createElement('div');t.id='wtoast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');
     let sx=0,sy=0,dx=0,dy=0,drag=false,moved=false;
     t.addEventListener('pointerdown',e=>{
-      if(e.target.closest('.wt-x'))return;
+      if(e.target.closest('.wt-x,.wt-ok'))return;
       sx=e.clientX;sy=e.clientY;dx=0;dy=0;drag=true;moved=false;
       clearTimeout(wtT);t.classList.add('wt-hold');t.style.transition='none';
       try{t.setPointerCapture(e.pointerId)}catch(x){}
@@ -2289,7 +2289,7 @@ function wToast(o){
     t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up);
     t.addEventListener('click',e=>{
       if(moved){moved=false;return}
-      if(e.target.closest('.wt-x')){wtHide(t);return}
+      if(e.target.closest('.wt-x,.wt-ok')){wtHide(t);return}
       wtHide(t);
       if(panelOpen)return;
       const open=()=>{panelOpen=true;renderPanel()};
@@ -2302,7 +2302,7 @@ function wToast(o){
   t.className=o.dup?'dup':'';
   t.style.transition='';t.style.transform='';t.style.opacity='';
   t.style.setProperty('--wt-dur',dur+'s');
-  t.innerHTML=`<div class="wt-ic">${o.dup?WT_INFO:WT_OK}</div><div class="wt-tx"><div class="wt-t">${esc(o.title)}</div><div class="wt-n">${esc(o.name)}</div><div class="wt-d">${esc(o.desc)}</div></div>${o.btn?'<button class="wt-b" type="button">Buka</button>':''}<button class="wt-x" type="button" aria-label="Tutup">&times;</button><div class="wt-bar"></div>`;
+  t.innerHTML=`<div class="wt-ic">${o.dup?WT_INFO:WT_OK}</div><div class="wt-tx"><div class="wt-t">${esc(o.title)}</div><div class="wt-n">${esc(o.name)}</div><div class="wt-d">${esc(o.desc)}</div></div>${o.btn?'<button class="wt-b" type="button">Buka</button>':''}<button class="wt-x" type="button" aria-label="Tutup">&times;</button><button class="wt-ok" type="button">OK</button><div class="wt-bar"></div>`;
   void t.offsetWidth;t.classList.add('show');
   clearTimeout(wtT);wtT=setTimeout(()=>wtHide(t),dur*1000);
 }
@@ -2319,7 +2319,7 @@ let stT=0;
 function sToast(msg,err){
   let t=document.getElementById('stoast');
   if(!t){t=document.createElement('div');t.id='stoast';t.setAttribute('role','status');t.addEventListener('click',()=>t.classList.remove('show'));document.body.appendChild(t)}
-  t.className=err?'err':'';t.textContent=msg;void t.offsetWidth;t.classList.add('show');
+  t.className=err?'err':'';t.textContent=msg;t.insertAdjacentHTML('beforeend','<button type="button" class="st-ok">OK</button>');void t.offsetWidth;t.classList.add('show');
   clearTimeout(stT);stT=setTimeout(()=>t.classList.remove('show'),err?7000:4200);
 }
 /* Barang datang yang diinput di sini juga dikirim ke aplikasi stok (menunggu konfirmasi di sana) */
@@ -2346,7 +2346,7 @@ function okPop(kind,name,desc){
     document.body.appendChild(p);
   }
   p.classList.remove('show');
-  p.innerHTML='<div class="op-card" style="--c:'+k.c+';--c2:'+k.c2+';--op-dur:'+dur+'s"><div class="op-ic'+(kind==='del'?' del':'')+'"><span class="op-ring"></span><span class="op-bg"></span>'+k.ic+(kind==='del'?'':'<div class="op-burst"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>')+'</div><div class="op-t">'+k.t+'</div>'+(name?'<div class="op-n">'+esc(name)+'</div>':'')+(desc?'<div class="op-d">'+esc(desc)+'</div>':'')+'<div class="op-bar"></div></div>';
+  p.innerHTML='<div class="op-card" style="--c:'+k.c+';--c2:'+k.c2+';--op-dur:'+dur+'s"><div class="op-ic'+(kind==='del'?' del':'')+'"><span class="op-ring"></span><span class="op-bg"></span>'+k.ic+(kind==='del'?'':'<div class="op-burst"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>')+'</div><div class="op-t">'+k.t+'</div>'+(name?'<div class="op-n">'+esc(name)+'</div>':'')+(desc?'<div class="op-d">'+esc(desc)+'</div>':'')+'<button type="button" class="op-ok">OK</button><div class="op-bar"></div></div>';
   void p.offsetWidth;p.classList.add('show');
   try{if(navigator.vibrate)navigator.vibrate(kind==='del'?[18,40,18]:16)}catch(e){}
   clearTimeout(opT);opT=setTimeout(()=>p.classList.remove('show'),dur*1000);
@@ -3012,5 +3012,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!Q('#xlm').hidden)x
 })();
 </script>
 <script>(function(){var b=document.getElementById('boot');if(!b)return;var t0=Date.now(),done=false;var ms=['Menghubungi server...','Membaca data outstanding...','Menyusun daftar barang...','Hampir selesai...'],mi=0,mt=setInterval(function(){var e=document.getElementById('lds');if(!e){clearInterval(mt);return}mi=Math.min(mi+1,ms.length-1);e.style.opacity=0;setTimeout(function(){e.textContent=ms[mi];e.style.opacity=1},200)},1800);function fin(){if(done)return;done=true;clearInterval(mt);b.classList.add('done');setTimeout(function(){b.remove()},700)}var iv=setInterval(function(){var m=document.getElementById('msg'),age=Date.now()-t0;if(((!document.querySelector('tr.ld')||(m&&m.textContent.trim()))&&age>1500)||age>25000){clearInterval(iv);fin()}},150)})();</script>
+<style>
+.op-ok,.wt-ok,.st-ok{border:0;border-radius:99px;font-family:inherit;font-size:14px;font-weight:800;min-height:40px;padding:8px 24px;cursor:pointer;background:var(--acc);color:#fff}
+#okpop .op-ok{display:block;margin:16px auto 0;min-width:120px;background:var(--c2)}
+#wtoast .wt-ok{flex:none;margin-left:6px}
+#stoast .st-ok{display:block;margin:10px 0 0 auto}
+</style>
 </body>
 </html>
